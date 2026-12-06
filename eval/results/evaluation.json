@@ -1,0 +1,115 @@
+{
+  "suite": "eval/suite.yaml",
+  "mode": "oracle",
+  "started_at": "2026-12-06T10:30:31+00:00",
+  "passed": 3,
+  "scored": 3,
+  "skipped": 1,
+  "success_rate": 1.0,
+  "tasks": [
+    {
+      "id": "math-multistep",
+      "status": "success",
+      "passed": true,
+      "checks": [
+        {
+          "kind": "answer_contains",
+          "ok": true,
+          "detail": "answer contains '82'",
+          "spec": {
+            "kind": "answer_contains",
+            "text": "82"
+          }
+        },
+        {
+          "kind": "file_contains",
+          "ok": true,
+          "detail": "result.txt contains '82'",
+          "spec": {
+            "kind": "file_contains",
+            "path": "result.txt",
+            "text": "82"
+          }
+        }
+      ],
+      "steps": 5,
+      "cost_usd": 0.0,
+      "journal": "runs/20261206T103031Z-010532-0.jsonl",
+      "answer": "(23*17 + 19) / 5 = 82. Python printed 82 and result.txt contains 82.",
+      "skip_reason": null
+    },
+    {
+      "id": "csv-analysis",
+      "status": "success",
+      "passed": true,
+      "checks": [
+        {
+          "kind": "file_contains",
+          "ok": true,
+          "detail": "summary.json contains '\"total\": 94'",
+          "spec": {
+            "kind": "file_contains",
+            "path": "summary.json",
+            "text": "\"total\": 94"
+          }
+        },
+        {
+          "kind": "answer_contains",
+          "ok": true,
+          "detail": "answer contains '94'",
+          "spec": {
+            "kind": "answer_contains",
+            "text": "94"
+          }
+        }
+      ],
+      "steps": 3,
+      "cost_usd": 0.0,
+      "journal": "runs/20261206T103031Z-522ede-0.jsonl",
+      "answer": "Total revenue is 94 (3*10 + 5*8 + 2*12); summary.json was read back to confirm it.",
+      "skip_reason": null
+    },
+    {
+      "id": "debug-project",
+      "status": "success",
+      "passed": true,
+      "checks": [
+        {
+          "kind": "file_contains",
+          "ok": true,
+          "detail": "calc.py contains 'if not values'",
+          "spec": {
+            "kind": "file_contains",
+            "path": "calc.py",
+            "text": "if not values"
+          }
+        },
+        {
+          "kind": "answer_contains",
+          "ok": true,
+          "detail": "answer contains 'tests passed'",
+          "spec": {
+            "kind": "answer_contains",
+            "text": "tests passed"
+          }
+        }
+      ],
+      "steps": 3,
+      "cost_usd": 0.0,
+      "journal": "runs/20261206T103031Z-03de0d-0.jsonl",
+      "answer": "average([]) now returns 0.0; test_calc.py passed and printed tests passed.",
+      "skip_reason": null
+    },
+    {
+      "id": "source-research",
+      "status": "skipped",
+      "passed": false,
+      "checks": [],
+      "steps": 0,
+      "cost_usd": null,
+      "journal": "",
+      "answer": null,
+      "skip_reason": "requires network"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+# Copy to agentloop.yaml. Never commit agentloop.yaml if you put a key in it.
+# API keys belong in the environment, not in this file.
+
+run:
+  workspace: workspace
+  workdir: runs
+  max_steps: 20
+  max_tokens: 200_000
+  max_cost_usd: 0.50
+  max_seconds: 600
+  max_identical_actions: 3
+  max_context_chars: 60_000
+
+model:
+  type: openai_compatible
+  name: gpt-4.1-mini
+  label: GPT-4.1 mini
+  params:
+    base_url: https://api.openai.com/v1
+    api_key_env: OPENAI_API_KEY
+    # Update these to the provider's current per-million-token rates.
+    pricing:
+      input_per_mtok: 0.40
+      output_per_mtok: 1.60
+    timeout_s: 120
+    retry_attempts: 3
+    retry_backoff_s: 0.5
+
+generation:
+  temperature: 0.0
+  max_tokens: 1024
+  seed: 0
+
+sandbox:
+  backend: docker
+  image: agentloop-sandbox:latest
+  network: false
+  memory: 512m
+  cpus: 1.0
+  pids_limit: 128
+  timeout_s: 30
+
+tools:
+  enabled:
+    - list_dir
+    - read_file
+    - write_file
+    - run_python
+    - run_shell
+    - fetch_url
+    - web_search
+    - update_plan
+    - remember
+    - recall
+    - ask_human
+    - finish
+  max_output_chars: 8000
+  tool_timeout_s: 30
+
+autonomy: supervised
+approvals:
+  dangerous: ask

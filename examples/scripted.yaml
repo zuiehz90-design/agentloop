@@ -1,0 +1,44 @@
+# No API key, no network. The script is the model.
+run:
+  workspace: runs/scripted-workspace
+  workdir: runs
+  max_steps: 10
+
+model:
+  type: scripted
+  name: scripted-example
+  params:
+    responses:
+      - content: "Plan the only step."
+        tool_calls:
+          - id: plan_1
+            name: update_plan
+            arguments:
+              steps:
+                - id: read
+                  description: List the workspace
+                  status: in_progress
+      - content: "List the workspace."
+        tool_calls:
+          - id: list_1
+            name: list_dir
+            arguments: {}
+      - content: "The directory listing is the evidence."
+        tool_calls:
+          - id: finish_1
+            name: finish
+            arguments:
+              answer: "The workspace was listed; see the list_dir result."
+              evidence: [list_1]
+
+sandbox:
+  backend: local
+  allow_unsafe_local: true
+  timeout_s: 10
+
+tools:
+  enabled: [list_dir, update_plan, ask_human, finish]
+
+autonomy: supervised
+approvals:
+  dangerous: deny

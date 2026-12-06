@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Environments
+.venv/
+venv/
+env/
+
+# Tooling
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Agent artefacts: journals contain prompts and tool output
+runs/
+workspace/
+demo-workspace/
+*.sqlite3
+*.db
+*.log
+
+# Evaluation output: keep the reports, not the scratch workspaces or journals
+eval/results/workspaces/
+eval/results/runs/
+
+# Editors and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

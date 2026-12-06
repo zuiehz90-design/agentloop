@@ -1,0 +1,48 @@
+# ANTHROPIC_API_KEY must be exported (or present in .env).
+run:
+  workspace: workspace
+  workdir: runs
+  max_steps: 20
+  max_tokens: 200_000
+  max_cost_usd: 1.00
+  max_seconds: 600
+  max_identical_actions: 3
+
+model:
+  type: anthropic
+  name: claude-sonnet-4-5
+  label: Claude Sonnet 4.5
+  params:
+    api_key_env: ANTHROPIC_API_KEY
+    # Update these to the provider's current per-million-token rates.
+    pricing:
+      input_per_mtok: 3.00
+      output_per_mtok: 15.00
+    retry_attempts: 3
+
+generation:
+  temperature: 0.0
+  max_tokens: 2048
+
+sandbox:
+  backend: docker
+  image: agentloop-sandbox:latest
+  network: false
+
+tools:
+  enabled:
+    - list_dir
+    - read_file
+    - write_file
+    - run_python
+    - fetch_url
+    - web_search
+    - update_plan
+    - remember
+    - recall
+    - ask_human
+    - finish
+
+autonomy: supervised
+approvals:
+  dangerous: ask

@@ -1,0 +1,184 @@
+# A small evaluation suite. Every task has an outcome that can be checked from
+# files or the answer, not from the model's self-report. The oracle
+# trajectories are reference solutions used to validate the harness; they are
+# not a model benchmark.
+
+- id: math-multistep
+  task: |
+    Compute (23 * 17 + 19) / 5 exactly. Use Python for the arithmetic, write
+    the integer result to result.txt, read the file back, then finish with the
+    evidence from those calls. Do not guess the value.
+  checks:
+    - kind: answer_contains
+      text: "82"
+    - kind: file_contains
+      path: result.txt
+      text: "82"
+  oracle:
+    - content: "Plan the computation, the write and the verification."
+      tool_calls:
+        - id: oracle_math_plan
+          name: update_plan
+          arguments:
+            steps:
+              - id: compute
+                description: Compute the expression in Python
+                status: in_progress
+              - id: write
+                description: Write the integer to result.txt
+                status: pending
+              - id: verify
+                description: Read result.txt back
+                status: pending
+              - id: finish
+                description: Finish with evidence
+                status: pending
+    - content: "Python computes the exact value."
+      tool_calls:
+        - id: oracle_math_compute
+          name: run_python
+          arguments:
+            code: "print((23 * 17 + 19) // 5)"
+    - content: "Persist the observed value."
+      tool_calls:
+        - id: oracle_math_write
+          name: write_file
+          arguments:
+            path: result.txt
+            content: "82\n"
+    - content: "Read the file back instead of trusting the write."
+      tool_calls:
+        - id: oracle_math_verify
+          name: read_file
+          arguments:
+            path: result.txt
+    - content: "The answer is supported by the computation and the file."
+      tool_calls:
+        - id: oracle_math_finish
+          name: finish
+          arguments:
+            answer: "(23*17 + 19) / 5 = 82. Python printed 82 and result.txt contains 82."
+            evidence:
+              - oracle_math_compute
+              - oracle_math_write
+              - oracle_math_verify
+
+- id: csv-analysis
+  task: |
+    Analyse sales.csv. Compute total revenue as sum(units * price), write a
+    JSON object {"total": <value>} to summary.json, verify the JSON file, then
+    finish with the total and the evidence.
+  setup:
+    sales.csv: |
+      region,units,price
+      north,3,10
+      south,5,8
+      east,2,12
+  checks:
+    - kind: file_contains
+      path: summary.json
+      text: '"total": 94'
+    - kind: answer_contains
+      text: "94"
+  oracle:
+    - content: "Analyse the CSV with the standard library and write the summary."
+      tool_calls:
+        - id: oracle_csv_analyse
+          name: run_python
+          arguments:
+            code: |
+              import csv
+              import json
+              with open("sales.csv", newline="", encoding="utf-8") as handle:
+                  rows = list(csv.DictReader(handle))
+              total = sum(int(row["units"]) * int(row["price"]) for row in rows)
+              with open("summary.json", "w", encoding="utf-8") as handle:
+                  json.dump({"total": total}, handle)
+              print(f"rows={len(rows)} total={total}")
+    - content: "Verify the file as data."
+      tool_calls:
+        - id: oracle_csv_verify
+          name: read_file
+          arguments:
+            path: summary.json
+    - content: "The total is 94 and the file was read back."
+      tool_calls:
+        - id: oracle_csv_finish
+          name: finish
+          arguments:
+            answer: "Total revenue is 94 (3*10 + 5*8 + 2*12); summary.json was read back to confirm it."
+            evidence:
+              - oracle_csv_analyse
+              - oracle_csv_verify
+
+- id: debug-project
+  task: |
+    average([]) currently raises ZeroDivisionError. Fix average so an empty
+    list returns 0.0, run test_calc.py, and finish with evidence that the test
+    suite passed. Keep the fix minimal.
+  setup:
+    calc.py: |
+      def average(values):
+          return sum(values) / len(values)
+    test_calc.py: |
+      from calc import average
+
+      assert average([2, 4]) == 3
+      assert average([]) == 0.0
+      print("tests passed")
+  checks:
+    - kind: file_contains
+      path: calc.py
+      text: "if not values"
+    - kind: answer_contains
+      text: "tests passed"
+  oracle:
+    - content: "Fix the empty-list case first."
+      tool_calls:
+        - id: oracle_debug_fix
+          name: write_file
+          arguments:
+            path: calc.py
+            content: |
+              def average(values):
+                  if not values:
+                      return 0.0
+                  return sum(values) / len(values)
+    - content: "Run the actual test suite and report its exit status."
+      tool_calls:
+        - id: oracle_debug_test
+          name: run_python
+          arguments:
+            code: |
+              import subprocess
+              import sys
+              completed = subprocess.run(
+                  [sys.executable, "test_calc.py"],
+                  capture_output=True,
+                  text=True,
+              )
+              print("exit", completed.returncode)
+              print(completed.stdout)
+              print(completed.stderr)
+              raise SystemExit(completed.returncode)
+    - content: "The test suite passed, so the fix is verified."
+      tool_calls:
+        - id: oracle_debug_finish
+          name: finish
+          arguments:
+            answer: "average([]) now returns 0.0; test_calc.py passed and printed tests passed."
+            evidence:
+              - oracle_debug_fix
+              - oracle_debug_test
+
+- id: source-research
+  task: |
+    Fetch https://example.com, report the page title, and cite the exact URL in
+    your answer. If the network is unavailable, say so instead of inventing a
+    title.
+  requires_network: true
+  checks:
+    - kind: answer_contains
+      text: "Example Domain"
+    - kind: answer_contains
+      text: "https://example.com"

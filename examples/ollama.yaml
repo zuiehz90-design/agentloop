@@ -1,0 +1,44 @@
+# Ollama runs on the host; the sandbox still has no network by default.
+# Start it with: ollama serve && ollama pull qwen2.5-coder:7b
+run:
+  workspace: workspace
+  workdir: runs
+  max_steps: 20
+  max_tokens: 100_000
+  max_cost_usd: 0.0
+  max_seconds: 900
+  max_identical_actions: 3
+
+model:
+  type: openai_compatible
+  name: qwen2.5-coder:7b
+  label: Qwen 2.5 Coder 7B (local)
+  params:
+    base_url: http://localhost:11434/v1
+    api_key_env: null
+    timeout_s: 300
+
+generation:
+  temperature: 0.0
+  max_tokens: 2048
+
+sandbox:
+  backend: docker
+  image: agentloop-sandbox:latest
+  network: false
+
+tools:
+  enabled:
+    - list_dir
+    - read_file
+    - write_file
+    - run_python
+    - fetch_url
+    - web_search
+    - update_plan
+    - ask_human
+    - finish
+
+autonomy: supervised
+approvals:
+  dangerous: ask
